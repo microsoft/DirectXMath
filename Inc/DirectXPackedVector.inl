@@ -2484,13 +2484,13 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreFloat3PK(XMFLOAT3PK* pDest
         {
             Result[2] = 0x3FFU;
         }
-        else if (Sign || I < 0x36000000)
+        else if (Sign)
         {
             // -INF is clamped to 0 since 3PK is positive only
             Result[2] = 0;
         }
     }
-    else if (Sign)
+    else if (Sign || I < 0x36000000)
     {
         // 3PK is positive only, so clamp to zero
         Result[2] = 0;
