@@ -6190,12 +6190,12 @@ inline XMVECTOR XM_CALLCONV XMVector2LengthEst(FXMVECTOR V) noexcept
     // Dot2
     float32x2_t vTemp             = vmul_f32(VL, VL);
     vTemp                         = vpadd_f32(vTemp, vTemp);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(vTemp, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(vTemp, vdup_n_f32(0)), vceq_f32(vTemp, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
     float32x2_t Result = vrsqrte_f32(vTemp);
     Result             = vmul_f32(vTemp, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, vTemp, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0x3f);
@@ -6235,8 +6235,8 @@ inline XMVECTOR XM_CALLCONV XMVector2Length(FXMVECTOR V) noexcept
     // Dot2
     float32x2_t vTemp             = vmul_f32(VL, VL);
     vTemp                         = vpadd_f32(vTemp, vTemp);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(vTemp, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(vTemp, vdup_n_f32(0)), vceq_f32(vTemp, vget_low_f32(g_XMInfinity)));
     // Sqrt
     float32x2_t S0     = vrsqrte_f32(vTemp);
     float32x2_t P0     = vmul_f32(vTemp, S0);
@@ -6246,7 +6246,7 @@ inline XMVECTOR XM_CALLCONV XMVector2Length(FXMVECTOR V) noexcept
     float32x2_t R1     = vrsqrts_f32(P1, S1);
     float32x2_t Result = vmul_f32(S1, R1);
     Result             = vmul_f32(vTemp, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, vTemp, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0x3f);
@@ -8851,12 +8851,12 @@ inline XMVECTOR XM_CALLCONV XMVector3LengthEst(FXMVECTOR V) noexcept
     v1                            = vpadd_f32(v1, v1);
     v2                            = vdup_lane_f32(v2, 0);
     v1                            = vadd_f32(v1, v2);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(v1, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
     float32x2_t Result = vrsqrte_f32(v1);
     Result             = vmul_f32(v1, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, v1, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0x7f);
@@ -8908,8 +8908,8 @@ inline XMVECTOR XM_CALLCONV XMVector3Length(FXMVECTOR V) noexcept
     v1                            = vpadd_f32(v1, v1);
     v2                            = vdup_lane_f32(v2, 0);
     v1                            = vadd_f32(v1, v2);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(v1, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt
     float32x2_t S0     = vrsqrte_f32(v1);
     float32x2_t P0     = vmul_f32(v1, S0);
@@ -8919,7 +8919,7 @@ inline XMVECTOR XM_CALLCONV XMVector3Length(FXMVECTOR V) noexcept
     float32x2_t R1     = vrsqrts_f32(P1, S1);
     float32x2_t Result = vmul_f32(S1, R1);
     Result             = vmul_f32(v1, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, v1, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0x7f);
@@ -12674,12 +12674,12 @@ inline XMVECTOR XM_CALLCONV XMVector4LengthEst(FXMVECTOR V) noexcept
     float32x2_t v2                = vget_high_f32(vTemp);
     v1                            = vadd_f32(v1, v2);
     v1                            = vpadd_f32(v1, v1);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(v1, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
     float32x2_t Result = vrsqrte_f32(v1);
     Result             = vmul_f32(v1, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, v1, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0xff);
@@ -12731,8 +12731,8 @@ inline XMVECTOR XM_CALLCONV XMVector4Length(FXMVECTOR V) noexcept
     float32x2_t v2                = vget_high_f32(vTemp);
     v1                            = vadd_f32(v1, v2);
     v1                            = vpadd_f32(v1, v1);
-    const float32x2_t zero        = vdup_n_f32(0);
-    uint32x2_t        VEqualsZero = vceq_f32(v1, zero);
+    // A squared length of 0 or +infinity is already the length; computing it would give NaN
+    uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt
     float32x2_t S0     = vrsqrte_f32(v1);
     float32x2_t P0     = vmul_f32(v1, S0);
@@ -12742,7 +12742,7 @@ inline XMVECTOR XM_CALLCONV XMVector4Length(FXMVECTOR V) noexcept
     float32x2_t R1     = vrsqrts_f32(P1, S1);
     float32x2_t Result = vmul_f32(S1, R1);
     Result             = vmul_f32(v1, Result);
-    Result             = vbsl_f32(VEqualsZero, zero, Result);
+    Result             = vbsl_f32(VSpecial, v1, Result);
     return vcombine_f32(Result, Result);
 #elif defined(_XM_SSE4_INTRINSICS_)
     XMVECTOR vTemp = _mm_dp_ps(V, V, 0xff);
