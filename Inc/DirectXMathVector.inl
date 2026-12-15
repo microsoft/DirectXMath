@@ -6188,8 +6188,8 @@ inline XMVECTOR XM_CALLCONV XMVector2LengthEst(FXMVECTOR V) noexcept
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     float32x2_t VL = vget_low_f32(V);
     // Dot2
-    float32x2_t vTemp             = vmul_f32(VL, VL);
-    vTemp                         = vpadd_f32(vTemp, vTemp);
+    float32x2_t vTemp = vmul_f32(VL, VL);
+    vTemp             = vpadd_f32(vTemp, vTemp);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(vTemp, vdup_n_f32(0)), vceq_f32(vTemp, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
@@ -6233,8 +6233,8 @@ inline XMVECTOR XM_CALLCONV XMVector2Length(FXMVECTOR V) noexcept
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     float32x2_t VL = vget_low_f32(V);
     // Dot2
-    float32x2_t vTemp             = vmul_f32(VL, VL);
-    vTemp                         = vpadd_f32(vTemp, vTemp);
+    float32x2_t vTemp = vmul_f32(VL, VL);
+    vTemp             = vpadd_f32(vTemp, vTemp);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(vTemp, vdup_n_f32(0)), vceq_f32(vTemp, vget_low_f32(g_XMInfinity)));
     // Sqrt
@@ -8845,12 +8845,12 @@ inline XMVECTOR XM_CALLCONV XMVector3LengthEst(FXMVECTOR V) noexcept
 
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     // Dot3
-    float32x4_t vTemp             = vmulq_f32(V, V);
-    float32x2_t v1                = vget_low_f32(vTemp);
-    float32x2_t v2                = vget_high_f32(vTemp);
-    v1                            = vpadd_f32(v1, v1);
-    v2                            = vdup_lane_f32(v2, 0);
-    v1                            = vadd_f32(v1, v2);
+    float32x4_t vTemp = vmulq_f32(V, V);
+    float32x2_t v1    = vget_low_f32(vTemp);
+    float32x2_t v2    = vget_high_f32(vTemp);
+    v1                = vpadd_f32(v1, v1);
+    v2                = vdup_lane_f32(v2, 0);
+    v1                = vadd_f32(v1, v2);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
@@ -8902,12 +8902,12 @@ inline XMVECTOR XM_CALLCONV XMVector3Length(FXMVECTOR V) noexcept
 
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     // Dot3
-    float32x4_t vTemp             = vmulq_f32(V, V);
-    float32x2_t v1                = vget_low_f32(vTemp);
-    float32x2_t v2                = vget_high_f32(vTemp);
-    v1                            = vpadd_f32(v1, v1);
-    v2                            = vdup_lane_f32(v2, 0);
-    v1                            = vadd_f32(v1, v2);
+    float32x4_t vTemp = vmulq_f32(V, V);
+    float32x2_t v1    = vget_low_f32(vTemp);
+    float32x2_t v2    = vget_high_f32(vTemp);
+    v1                = vpadd_f32(v1, v1);
+    v2                = vdup_lane_f32(v2, 0);
+    v1                = vadd_f32(v1, v2);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt
@@ -12669,11 +12669,11 @@ inline XMVECTOR XM_CALLCONV XMVector4LengthEst(FXMVECTOR V) noexcept
 
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     // Dot4
-    float32x4_t vTemp             = vmulq_f32(V, V);
-    float32x2_t v1                = vget_low_f32(vTemp);
-    float32x2_t v2                = vget_high_f32(vTemp);
-    v1                            = vadd_f32(v1, v2);
-    v1                            = vpadd_f32(v1, v1);
+    float32x4_t vTemp = vmulq_f32(V, V);
+    float32x2_t v1    = vget_low_f32(vTemp);
+    float32x2_t v2    = vget_high_f32(vTemp);
+    v1                = vadd_f32(v1, v2);
+    v1                = vpadd_f32(v1, v1);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt (estimate)
@@ -12726,11 +12726,11 @@ inline XMVECTOR XM_CALLCONV XMVector4Length(FXMVECTOR V) noexcept
 
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
     // Dot4
-    float32x4_t vTemp             = vmulq_f32(V, V);
-    float32x2_t v1                = vget_low_f32(vTemp);
-    float32x2_t v2                = vget_high_f32(vTemp);
-    v1                            = vadd_f32(v1, v2);
-    v1                            = vpadd_f32(v1, v1);
+    float32x4_t vTemp = vmulq_f32(V, V);
+    float32x2_t v1    = vget_low_f32(vTemp);
+    float32x2_t v2    = vget_high_f32(vTemp);
+    v1                = vadd_f32(v1, v2);
+    v1                = vpadd_f32(v1, v1);
     // A squared length of 0 or +infinity is already the length; computing it would give NaN
     uint32x2_t VSpecial = vorr_u32(vceq_f32(v1, vdup_n_f32(0)), vceq_f32(v1, vget_low_f32(g_XMInfinity)));
     // Sqrt
