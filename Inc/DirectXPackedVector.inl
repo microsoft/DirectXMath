@@ -2938,6 +2938,7 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreXDec4(XMXDEC4* pDestinatio
     static const XMVECTORI32 MaskXDec4  = { { { 0x3FF, 0x3FF << (10 - 1), 0x3FF << 20, 0x3 << (30 - 1) } } };
     float32x4_t              vResult    = vmaxq_f32(V, MinXDec4);
     vResult                             = vminq_f32(vResult, MaxXDec4);
+    vResult                             = XMVectorTruncate(vResult);
     vResult                             = vmulq_f32(vResult, ScaleXDec4);
     int32x4_t vResulti                  = vcvtq_s32_f32(vResult);
     vResulti                            = vandq_s32(vResulti, MaskXDec4);
@@ -2956,6 +2957,8 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreXDec4(XMXDEC4* pDestinatio
     // Clamp to bounds
     XMVECTOR vResult = _mm_max_ps(V, MinXDec4);
     vResult          = _mm_min_ps(vResult, MaxXDec4);
+    // Truncate each component before shifting it into place
+    vResult = XMVectorTruncate(vResult);
     // Scale by multiplication
     vResult = _mm_mul_ps(vResult, ScaleXDec4);
     // Convert to int
@@ -3222,13 +3225,15 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreDecN4(XMDECN4* pDestinatio
                                             | ((static_cast<int>(tmp.y) & 0x3FF) << 10) | ((static_cast<int>(tmp.x) & 0x3FF)));
 
 #elif defined(_XM_ARM_NEON_INTRINSICS_)
-    static const XMVECTORF32 ScaleDecN4
-        = { { { 511.0f, 511.0f * 1024.0f, 511.0f * 1024.0f * 1024.0f, 1.0f * 1024.0f * 1024.0f * 1024.0f } } };
-    float32x4_t vResult = vmaxq_f32(V, vdupq_n_f32(-1.f));
-    vResult             = vminq_f32(vResult, vdupq_n_f32(1.f));
-    vResult             = vmulq_f32(vResult, ScaleDecN4);
-    int32x4_t vResulti  = vcvtq_s32_f32(vResult);
-    vResulti            = vandq_s32(vResulti, g_XMMaskDec4);
+    static const XMVECTORF32 Scale   = { { { 511.0f, 511.0f, 511.0f, 1.0f } } };
+    static const XMVECTORF32 Shift   = { { { 1.0f, 1024.0f, 1024.0f * 1024.0f, 1024.0f * 1024.0f * 1024.0f } } };
+    float32x4_t              vResult = vmaxq_f32(V, vdupq_n_f32(-1.f));
+    vResult                          = vminq_f32(vResult, vdupq_n_f32(1.f));
+    vResult                          = vmulq_f32(vResult, Scale);
+    vResult                          = XMVectorTruncate(vResult);
+    vResult                          = vmulq_f32(vResult, Shift);
+    int32x4_t vResulti               = vcvtq_s32_f32(vResult);
+    vResulti                         = vandq_s32(vResulti, g_XMMaskDec4);
     // Do a horizontal or of 4 entries
     uint32x2_t vTemp = vget_low_u32(vreinterpretq_u32_s32(vResulti));
     uint32x2_t vhi   = vget_high_u32(vreinterpretq_u32_s32(vResulti));
@@ -3236,13 +3241,16 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreDecN4(XMDECN4* pDestinatio
     vTemp            = vpadd_u32(vTemp, vTemp);
     vst1_lane_u32(&pDestination->v, vTemp, 0);
 #elif defined(_XM_SSE_INTRINSICS_)
-    static const XMVECTORF32 ScaleDecN4
-        = { { { 511.0f, 511.0f * 1024.0f, 511.0f * 1024.0f * 1024.0f, 1.0f * 1024.0f * 1024.0f * 1024.0f } } };
+    static const XMVECTORF32 Scale = { { { 511.0f, 511.0f, 511.0f, 1.0f } } };
+    static const XMVECTORF32 Shift = { { { 1.0f, 1024.0f, 1024.0f * 1024.0f, 1024.0f * 1024.0f * 1024.0f } } };
     // Clamp to bounds
     XMVECTOR vResult = _mm_max_ps(V, g_XMNegativeOne);
     vResult          = _mm_min_ps(vResult, g_XMOne);
     // Scale by multiplication
-    vResult = _mm_mul_ps(vResult, ScaleDecN4);
+    vResult = _mm_mul_ps(vResult, Scale);
+    // Truncate each component before shifting it into place
+    vResult = XMVectorTruncate(vResult);
+    vResult = _mm_mul_ps(vResult, Shift);
     // Convert to int
     __m128i vResulti = _mm_cvttps_epi32(vResult);
     // Mask off any fraction
@@ -3284,6 +3292,7 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreDec4(XMDEC4* pDestination,
     static const XMVECTORF32 ScaleDec4 = { { { 1.0f, 1024.0f, 1024.0f * 1024.0f, 1024.0f * 1024.0f * 1024.0f } } };
     float32x4_t              vResult   = vmaxq_f32(V, MinDec4);
     vResult                            = vminq_f32(vResult, MaxDec4);
+    vResult                            = XMVectorTruncate(vResult);
     vResult                            = vmulq_f32(vResult, ScaleDec4);
     int32x4_t vResulti                 = vcvtq_s32_f32(vResult);
     vResulti                           = vandq_s32(vResulti, g_XMMaskDec4);
@@ -3298,6 +3307,8 @@ _Use_decl_annotations_ inline void XM_CALLCONV XMStoreDec4(XMDEC4* pDestination,
     // Clamp to bounds
     XMVECTOR vResult = _mm_max_ps(V, MinDec4);
     vResult          = _mm_min_ps(vResult, MaxDec4);
+    // Truncate each component before shifting it into place
+    vResult = XMVectorTruncate(vResult);
     // Scale by multiplication
     vResult = _mm_mul_ps(vResult, ScaleDec4);
     // Convert to int
