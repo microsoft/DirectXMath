@@ -3765,8 +3765,8 @@ _Use_decl_annotations_ inline bool XM_CALLCONV BoundingFrustum::Intersects(FXMVE
     Corners[7] = XMVectorMultiply(vLeftBottom, vFar);
 
     // Test the plane of the triangle.
-    XMVECTOR Normal = XMVector3Cross(XMVectorSubtract(V1, V0), XMVectorSubtract(V2, V0));
-    XMVECTOR Dist   = XMVector3Dot(Normal, V0);
+    XMVECTOR Normal = XMVector3Cross(XMVectorSubtract(TV1, TV0), XMVectorSubtract(TV2, TV0));
+    XMVECTOR Dist   = XMVector3Dot(Normal, TV0);
 
     XMVECTOR MinDist, MaxDist;
     MinDist = MaxDist = XMVector3Dot(Corners[0], Normal);
@@ -3783,9 +3783,9 @@ _Use_decl_annotations_ inline bool XM_CALLCONV BoundingFrustum::Intersects(FXMVE
 
     // Check the edge/edge axes (3*6).
     XMVECTOR TriangleEdgeAxis[3];
-    TriangleEdgeAxis[0] = XMVectorSubtract(V1, V0);
-    TriangleEdgeAxis[1] = XMVectorSubtract(V2, V1);
-    TriangleEdgeAxis[2] = XMVectorSubtract(V0, V2);
+    TriangleEdgeAxis[0] = XMVectorSubtract(TV1, TV0);
+    TriangleEdgeAxis[1] = XMVectorSubtract(TV2, TV1);
+    TriangleEdgeAxis[2] = XMVectorSubtract(TV0, TV2);
 
     XMVECTOR FrustumEdgeAxis[6];
     FrustumEdgeAxis[0] = vRightTop;
@@ -3805,9 +3805,9 @@ _Use_decl_annotations_ inline bool XM_CALLCONV BoundingFrustum::Intersects(FXMVE
             // Find the min/max of the projection of the triangle onto the axis.
             XMVECTOR MinA, MaxA;
 
-            XMVECTOR Dist0 = XMVector3Dot(V0, Axis);
-            XMVECTOR Dist1 = XMVector3Dot(V1, Axis);
-            XMVECTOR Dist2 = XMVector3Dot(V2, Axis);
+            XMVECTOR Dist0 = XMVector3Dot(TV0, Axis);
+            XMVECTOR Dist1 = XMVector3Dot(TV1, Axis);
+            XMVECTOR Dist2 = XMVector3Dot(TV2, Axis);
 
             MinA = XMVectorMin(Dist0, Dist1);
             MinA = XMVectorMin(MinA, Dist2);
